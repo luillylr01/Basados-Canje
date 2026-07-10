@@ -1,0 +1,550 @@
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.js"></script>
+
+<style>
+  :root{
+    --bg:#0b0b0d; --surface:#17171b; --surface-2:#1f1f25; --line:#2c2c33;
+    --text:#f3f1eb; --muted:#96949c;
+    --burgundy:#8a2b3a; --burgundy-bright:#c23f52;
+    --petrol:#1c5f59; --petrol-bright:#2c8c82;
+    --gold:#d9a441; --success:#4caf7d; --danger:#c1493d;
+  }
+  *{box-sizing:border-box;}
+  #basados-qr-root{
+    background:var(--bg); color:var(--text); font-family:'Barlow',sans-serif;
+    border-radius:16px; min-height:600px; display:flex; flex-direction:column;
+    overflow:hidden; border:1px solid var(--line);
+  }
+  .bq-header{
+    padding:20px 24px 16px; border-bottom:1px solid var(--line);
+    display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:8px;
+  }
+  .bq-logo{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;letter-spacing:0.5px;text-transform:uppercase;}
+  .bq-logo span{color:var(--gold);}
+  .bq-sub{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:0.5px;text-transform:uppercase;}
+  .bq-panel{padding:24px;flex:1;overflow-y:auto;}
+
+  .bq-tabs{display:flex;gap:4px;padding:0 24px;border-bottom:1px solid var(--line);}
+  .bq-tab{
+    font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:14px;text-transform:uppercase;
+    letter-spacing:0.3px;color:var(--muted);background:transparent;border:none;padding:10px 14px;
+    cursor:pointer;border-bottom:3px solid transparent;
+  }
+  .bq-tab.active{color:var(--text);border-bottom:3px solid var(--gold);}
+
+  .bq-field{margin-bottom:14px;}
+  .bq-field label{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;font-family:'Barlow Condensed',sans-serif;font-weight:600;}
+  .bq-field select, .bq-field input{width:100%;background:var(--surface-2);border:1px solid var(--line);color:var(--text);padding:10px 12px;border-radius:8px;font-size:15px;font-family:'Barlow',sans-serif;}
+  .bq-field select:focus, .bq-field input:focus{outline:2px solid var(--gold);outline-offset:1px;}
+
+  .bq-btn{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:0.5px;background:var(--gold);color:#1a1204;border:none;padding:12px 20px;border-radius:8px;cursor:pointer;width:100%;}
+  .bq-btn:disabled{opacity:0.5;cursor:not-allowed;}
+  .bq-btn.secondary{background:var(--surface-2);color:var(--text);border:1px solid var(--line);}
+  .bq-btn.small{width:auto;padding:8px 12px;font-size:13px;}
+
+  .bq-staff-link{
+    text-align:center;padding:14px 0 6px;font-size:11px;color:var(--muted);opacity:0.45;
+    cursor:pointer;letter-spacing:0.5px;
+  }
+  .bq-staff-link:hover{opacity:0.8;}
+
+  .bq-gate{max-width:320px;margin:60px auto;text-align:center;}
+  .bq-gate-icon{font-size:36px;margin-bottom:10px;}
+  .bq-gate h3{font-family:'Barlow Condensed',sans-serif;font-size:22px;margin:0 0 6px;}
+  .bq-gate p{color:var(--muted);font-size:13px;margin-bottom:18px;}
+  .bq-gate input{text-align:center;letter-spacing:6px;font-family:'JetBrains Mono',monospace;font-size:20px;}
+  .bq-gate-error{color:var(--danger);font-size:13px;margin-top:10px;display:none;}
+
+  .bq-ticket{max-width:340px;margin:0 auto;background:var(--surface);border-radius:16px;border:1px solid var(--line);overflow:hidden;}
+  .bq-ticket-top{padding:22px 22px 18px;}
+  .bq-ticket-eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gold);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+  .bq-ticket-business{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:28px;line-height:1.05;}
+  .bq-ticket-offer{color:var(--petrol-bright);font-weight:600;margin-top:4px;font-size:15px;}
+  .bq-perf{position:relative;height:0;border-top:2px dashed var(--line);margin:0 18px;}
+  .bq-perf::before,.bq-perf::after{content:"";position:absolute;top:-9px;width:18px;height:18px;background:var(--bg);border-radius:50%;}
+  .bq-perf::before{left:-27px;} .bq-perf::after{right:-27px;}
+  .bq-ticket-bottom{padding:20px 22px 24px;text-align:center;}
+  #bq-qr-box{display:flex;justify-content:center;margin-bottom:14px;background:#fff;padding:12px;border-radius:10px;width:fit-content;margin-left:auto;margin-right:auto;}
+  .bq-code-text{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:20px;letter-spacing:2px;color:var(--text);margin-bottom:10px;}
+  .bq-ticket-note{font-size:13px;color:var(--muted);line-height:1.4;}
+  .bq-redeemed-box{padding:30px 10px;text-align:center;}
+  .bq-redeemed-icon{font-size:44px;margin-bottom:10px;}
+  .bq-redeemed-title{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:24px;color:var(--success);}
+  .bq-redeemed-sub{font-size:13px;color:var(--muted);margin-top:6px;}
+
+  .bq-scan-frame{position:relative;max-width:360px;margin:0 auto 16px;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:1/1;}
+  #bq-video{width:100%;height:100%;object-fit:cover;}
+  .bq-scan-corners{position:absolute;inset:14%;pointer-events:none;}
+  .bq-scan-corners span{position:absolute;width:26px;height:26px;border-color:var(--gold);border-style:solid;border-width:0;}
+  .bq-scan-corners .tl{top:0;left:0;border-top-width:3px;border-left-width:3px;}
+  .bq-scan-corners .tr{top:0;right:0;border-top-width:3px;border-right-width:3px;}
+  .bq-scan-corners .bl{bottom:0;left:0;border-bottom-width:3px;border-left-width:3px;}
+  .bq-scan-corners .br{bottom:0;right:0;border-bottom-width:3px;border-right-width:3px;}
+
+  .bq-status{max-width:360px;margin:0 auto 16px;padding:14px 16px;border-radius:10px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:18px;text-align:center;display:none;}
+  .bq-status.ok{display:block;background:rgba(76,175,125,0.15);color:var(--success);border:1px solid var(--success);}
+  .bq-status.used{display:block;background:rgba(217,164,65,0.15);color:var(--gold);border:1px solid var(--gold);}
+  .bq-status.err{display:block;background:rgba(193,73,61,0.15);color:var(--danger);border:1px solid var(--danger);}
+
+  .bq-live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--success);margin-right:6px;animation:bq-pulse 1.6s infinite;}
+  @keyframes bq-pulse{0%{opacity:1;}50%{opacity:0.3;}100%{opacity:1;}}
+  .bq-score{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;}
+  .bq-score-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center;}
+  .bq-score-num{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:48px;line-height:1;}
+  .bq-score-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:6px;}
+  .bq-conv-bar{height:10px;background:var(--surface-2);border-radius:6px;overflow:hidden;margin-bottom:20px;}
+  .bq-conv-fill{height:100%;background:linear-gradient(90deg,var(--petrol),var(--gold));border-radius:6px;}
+  .bq-feed{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 0;max-height:220px;overflow-y:auto;}
+  .bq-feed-item{padding:10px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;font-size:14px;}
+  .bq-feed-item:last-child{border-bottom:none;}
+  .bq-feed-code{font-family:'JetBrains Mono',monospace;color:var(--gold);}
+  .bq-feed-time{color:var(--muted);font-size:12px;}
+  .bq-empty{color:var(--muted);text-align:center;padding:20px;font-size:14px;}
+  .bq-camp-row{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;}
+  .bq-camp-info b{font-family:'Barlow Condensed',sans-serif;font-size:16px;}
+  .bq-camp-info div{font-size:12px;color:var(--muted);margin-top:2px;}
+  .bq-camp-del{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:6px 10px;cursor:pointer;font-size:12px;margin-top:8px;}
+</style>
+
+<div id="basados-qr-root">
+  <div class="bq-header">
+    <div class="bq-logo">Basados<span>·</span>Canje</div>
+    <div class="bq-sub" id="bq-view-label">RECLAMAR CÓDIGO</div>
+  </div>
+  <div class="bq-panel" id="bq-app"></div>
+</div>
+
+<script>
+(function(){
+  // ============ CONFIGURACIÓN — Luilly edita esto ============
+  const BUSINESS_PIN = "4210"; // se lo das al negocio que va a escanear
+  const STAFF_PIN = "2610";    // solo para Basados (dashboard + campañas + escanear)
+  // =============================================================
+
+  const app = document.getElementById("bq-app");
+  const viewLabel = document.getElementById("bq-view-label");
+  let campaigns = [];
+  let role = "public"; // public | business | staff — se reinicia cada vez que se recarga la página
+  let currentStaffTab = "scan";
+  let dashInterval = null;
+  let scanStream = null;
+  let scanLoopId = null;
+  let lastScannedCode = null;
+  let lastScannedAt = 0;
+
+  function slugify(str){
+    return str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+      .replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"") + "-" + Date.now().toString(36);
+  }
+  function generateCode(){
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let s = "";
+    for(let i=0;i<6;i++){ s += chars[Math.floor(Math.random()*chars.length)]; }
+    return "BSD-" + s;
+  }
+  function fmtTime(ts){
+    if(!ts) return "";
+    const d = new Date(ts);
+    return d.toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'}) + " · " + d.toLocaleDateString('es-DO',{day:'2-digit',month:'short'});
+  }
+
+  async function kvGet(key){
+    try{
+      const r = await fetch("/api/kv?action=get&key=" + encodeURIComponent(key));
+      const data = await r.json();
+      return data.value;
+    }catch(e){ return null; }
+  }
+  async function kvSet(key, value){
+    try{
+      const r = await fetch("/api/kv", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({action:"set", key, value})
+      });
+      const data = await r.json();
+      return !!data.ok;
+    }catch(e){ return false; }
+  }
+  async function kvDelete(key){
+    try{
+      await fetch("/api/kv?action=delete&key=" + encodeURIComponent(key));
+      return true;
+    }catch(e){ return false; }
+  }
+
+  async function loadCampaigns(){
+    try{
+      const raw = await kvGet("campaigns");
+      campaigns = raw ? JSON.parse(raw) : [];
+    }catch(e){ campaigns = []; }
+    return campaigns;
+  }
+  async function saveCampaigns(){
+    try{ await kvSet("campaigns", JSON.stringify(campaigns)); }
+    catch(e){ console.error("No se pudo guardar la campaña", e); }
+  }
+  async function loadCodes(campaignId){
+    try{
+      const raw = await kvGet("codes:"+campaignId);
+      return raw ? JSON.parse(raw) : {};
+    }catch(e){ return {}; }
+  }
+  async function saveCodes(campaignId, codes){
+    try{ return await kvSet("codes:"+campaignId, JSON.stringify(codes)); }
+    catch(e){ console.error("No se pudo guardar el código", e); return false; }
+  }
+
+  // ================= ROUTER =================
+  async function render(){
+    await loadCampaigns();
+    if(role === "public") renderPublic();
+    else if(role === "business") renderBusinessShell();
+    else if(role === "staff") renderStaffShell();
+  }
+
+  function setRole(r){
+    role = r;
+    render();
+  }
+
+  // ================= PUBLIC =================
+  function renderPublic(){
+    viewLabel.textContent = "RECLAMAR CÓDIGO";
+    let camp = campaigns.length === 1 ? campaigns[0] : null;
+
+    if(!camp && campaigns.length > 1){
+      const options = campaigns.map(c=>`<option value="${c.id}">${c.business} — ${c.name}</option>`).join("");
+      app.innerHTML = `
+        <div class="bq-field" style="max-width:340px;margin:0 auto;">
+          <label>Selecciona la promoción</label>
+          <select id="claim-pick">${options}</select>
+        </div>
+        <div id="claim-ticket-area" style="margin-top:16px;"></div>
+        <div class="bq-staff-link" id="staff-entry">Acceso</div>
+      `;
+      const sel = document.getElementById("claim-pick");
+      const draw = ()=>renderTicket(campaigns.find(c=>c.id===sel.value));
+      sel.addEventListener("change", draw);
+      draw();
+      document.getElementById("staff-entry").addEventListener("click", renderGate);
+      return;
+    }
+
+    if(!camp){
+      app.innerHTML = `
+        <div class="bq-empty">Todavía no hay ninguna promoción activa. Vuelve a intentarlo más tarde.</div>
+        <div class="bq-staff-link" id="staff-entry">Acceso</div>
+      `;
+      document.getElementById("staff-entry").addEventListener("click", renderGate);
+      return;
+    }
+    app.innerHTML = `<div id="claim-ticket-area"></div><div class="bq-staff-link" id="staff-entry">Acceso</div>`;
+    renderTicket(camp);
+    document.getElementById("staff-entry").addEventListener("click", renderGate);
+  }
+
+  function renderTicket(camp){
+    const area = document.getElementById("claim-ticket-area");
+    if(!camp){ area.innerHTML = ""; return; }
+    area.innerHTML = `
+      <div class="bq-ticket">
+        <div class="bq-ticket-top">
+          <div class="bq-ticket-eyebrow">Basados x ${camp.business}</div>
+          <div class="bq-ticket-business">${camp.name}</div>
+          <div class="bq-ticket-offer">${camp.offer}</div>
+        </div>
+        <div class="bq-perf"></div>
+        <div class="bq-ticket-bottom" id="bq-ticket-bottom">
+          <button class="bq-btn" id="generate-code-btn">Generar mi código</button>
+        </div>
+      </div>
+    `;
+    document.getElementById("generate-code-btn").addEventListener("click", async ()=>{
+      const btn = document.getElementById("generate-code-btn");
+      btn.disabled = true; btn.textContent = "Generando...";
+      const codes = await loadCodes(camp.id);
+      let code;
+      do { code = generateCode(); } while(codes[code]);
+      codes[code] = {status:"issued", issuedAt: Date.now()};
+      const ok = await saveCodes(camp.id, codes);
+      if(!ok){ btn.textContent = "Error — intenta de nuevo"; btn.disabled = false; return; }
+      const bottom = document.getElementById("bq-ticket-bottom");
+      bottom.innerHTML = `
+        <div id="bq-qr-box"></div>
+        <div class="bq-code-text">${code}</div>
+        <div class="bq-ticket-note">Muestra este código en ${camp.business} al momento de pagar. Válido una sola vez.</div>
+      `;
+      new QRCode(document.getElementById("bq-qr-box"), {text: code, width:160, height:160, colorDark:"#0b0b0d", colorLight:"#ffffff"});
+      watchForRedemption(camp.id, code);
+    });
+  }
+
+  function watchForRedemption(campaignId, code){
+    const poll = setInterval(async ()=>{
+      const codes = await loadCodes(campaignId);
+      const entry = codes[code];
+      if(entry && entry.status === "redeemed"){
+        clearInterval(poll);
+        const bottom = document.getElementById("bq-ticket-bottom");
+        if(bottom){
+          bottom.innerHTML = `<div class="bq-redeemed-box"><div class="bq-redeemed-icon">✅</div><div class="bq-redeemed-title">Código canjeado</div><div class="bq-redeemed-sub">¡Gracias por tu compra!</div></div>`;
+        }
+      }
+    }, 2500);
+  }
+
+  // ================= PIN GATE =================
+  function renderGate(){
+    viewLabel.textContent = "ACCESO";
+    app.innerHTML = `
+      <div class="bq-gate">
+        <div class="bq-gate-icon">🔒</div>
+        <h3>Acceso</h3>
+        <p>Escribe el PIN que te dieron.</p>
+        <input type="password" id="bq-pin-input" maxlength="8" placeholder="····" inputmode="numeric">
+        <button class="bq-btn" id="bq-pin-submit" style="margin-top:12px;">Entrar</button>
+        <div class="bq-gate-error" id="bq-pin-error">PIN incorrecto. Intenta de nuevo.</div>
+        <div class="bq-staff-link" id="back-to-public" style="margin-top:16px;">Volver</div>
+      </div>
+    `;
+    const submit = ()=>{
+      const val = document.getElementById("bq-pin-input").value;
+      if(val === STAFF_PIN){ setRole("staff"); }
+      else if(val === BUSINESS_PIN){ setRole("business"); }
+      else { document.getElementById("bq-pin-error").style.display = "block"; }
+    };
+    document.getElementById("bq-pin-submit").addEventListener("click", submit);
+    document.getElementById("bq-pin-input").addEventListener("keydown", e=>{ if(e.key==="Enter") submit(); });
+    document.getElementById("back-to-public").addEventListener("click", ()=>{ role="public"; render(); });
+  }
+
+  // ================= BUSINESS (solo escanear) =================
+  function renderBusinessShell(){
+    viewLabel.textContent = "ESCANEAR — NEGOCIO";
+    app.innerHTML = `<div id="staff-content"></div><div class="bq-staff-link" id="exit-role">Salir</div>`;
+    document.getElementById("exit-role").addEventListener("click", ()=>{ stopCamera(); setRole("public"); });
+    renderScanInto(document.getElementById("staff-content"));
+  }
+
+  // ================= STAFF (todo) =================
+  function renderStaffShell(){
+    viewLabel.textContent = "PANEL BASADOS";
+    app.innerHTML = `
+      <div class="bq-tabs">
+        <button class="bq-tab" data-tab="scan">Escanear</button>
+        <button class="bq-tab" data-tab="dash">Dashboard</button>
+        <button class="bq-tab" data-tab="admin">Campañas</button>
+      </div>
+      <div id="staff-content" style="padding-top:20px;"></div>
+      <div class="bq-staff-link" id="exit-role">Salir</div>
+    `;
+    document.querySelectorAll(".bq-tab").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        currentStaffTab = btn.dataset.tab;
+        stopCamera(); if(dashInterval) clearInterval(dashInterval);
+        renderStaffTab();
+      });
+    });
+    document.getElementById("exit-role").addEventListener("click", ()=>{ stopCamera(); if(dashInterval) clearInterval(dashInterval); setRole("public"); });
+    renderStaffTab();
+  }
+
+  function renderStaffTab(){
+    document.querySelectorAll(".bq-tab").forEach(b=>b.classList.toggle("active", b.dataset.tab===currentStaffTab));
+    const container = document.getElementById("staff-content");
+    if(currentStaffTab === "scan") renderScanInto(container);
+    else if(currentStaffTab === "dash") renderDashInto(container);
+    else if(currentStaffTab === "admin") renderAdminInto(container);
+  }
+
+  // ================= SCAN (compartido por negocio y staff) =================
+  function renderScanInto(container){
+    const options = campaigns.map(c=>`<option value="${c.id}">${c.business} — ${c.name}</option>`).join("");
+    container.innerHTML = `
+      ${campaigns.length>1 ? `<div class="bq-field"><label>Campaña</label><select id="scan-campaign">${options}</select></div>` : `<input type="hidden" id="scan-campaign" value="${campaigns[0]?campaigns[0].id:''}">`}
+      <div class="bq-scan-frame">
+        <video id="bq-video" autoplay playsinline muted></video>
+        <div class="bq-scan-corners"><span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span></div>
+      </div>
+      <canvas id="bq-canvas" style="display:none;"></canvas>
+      <div id="bq-scan-status" class="bq-status"></div>
+      <button class="bq-btn secondary" id="bq-start-cam" style="max-width:360px;margin:0 auto 16px;display:block;">Activar cámara</button>
+      <div style="max-width:360px;margin:0 auto;">
+        <div class="bq-field"><label>O escribe el código manualmente</label><input type="text" id="manual-code" placeholder="BSD-XXXXX" style="text-transform:uppercase;"></div>
+        <button class="bq-btn" id="manual-verify">Verificar código</button>
+      </div>
+    `;
+    document.getElementById("manual-verify").addEventListener("click", ()=>{
+      const val = document.getElementById("manual-code").value;
+      if(val) verifyCode(val);
+    });
+    document.getElementById("bq-start-cam").addEventListener("click", startCamera);
+  }
+  function setScanStatus(type, msg){
+    const el = document.getElementById("bq-scan-status");
+    if(!el) return;
+    el.className = "bq-status " + type;
+    el.textContent = msg;
+  }
+  async function verifyCode(code){
+    const sel = document.getElementById("scan-campaign");
+    const campId = sel ? sel.value : null;
+    if(!campId){ setScanStatus("err","No hay campaña seleccionada"); return; }
+    code = code.trim().toUpperCase();
+    const codes = await loadCodes(campId);
+    const entry = codes[code];
+    if(!entry){ setScanStatus("err", "❌ Código no encontrado: " + code); return; }
+    if(entry.status === "redeemed"){ setScanStatus("used", "⚠️ Ya fue usado — " + fmtTime(entry.redeemedAt)); return; }
+    entry.status = "redeemed";
+    entry.redeemedAt = Date.now();
+    codes[code] = entry;
+    await saveCodes(campId, codes);
+    setScanStatus("ok", "✅ Código válido — canje registrado");
+  }
+  async function startCamera(){
+    try{
+      scanStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+      const video = document.getElementById("bq-video");
+      video.srcObject = scanStream;
+      document.getElementById("bq-start-cam").textContent = "Cámara activa";
+      document.getElementById("bq-start-cam").disabled = true;
+      scanLoop();
+    }catch(e){ setScanStatus("err","No se pudo acceder a la cámara. Usa el código manual abajo."); }
+  }
+  function stopCamera(){
+    if(scanLoopId) cancelAnimationFrame(scanLoopId);
+    scanLoopId = null;
+    if(scanStream){ scanStream.getTracks().forEach(t=>t.stop()); scanStream = null; }
+  }
+  function scanLoop(){
+    const video = document.getElementById("bq-video");
+    const canvas = document.getElementById("bq-canvas");
+    const ctx = canvas.getContext("2d");
+    function tick(){
+      if(video && video.readyState === video.HAVE_ENOUGH_DATA){
+        canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+        ctx.drawImage(video,0,0,canvas.width,canvas.height);
+        const imgData = ctx.getImageData(0,0,canvas.width,canvas.height);
+        const result = jsQR(imgData.data, imgData.width, imgData.height);
+        if(result && result.data){
+          const now = Date.now();
+          if(result.data !== lastScannedCode || now - lastScannedAt > 3000){
+            lastScannedCode = result.data; lastScannedAt = now;
+            verifyCode(result.data);
+          }
+        }
+      }
+      scanLoopId = requestAnimationFrame(tick);
+    }
+    scanLoopId = requestAnimationFrame(tick);
+  }
+
+  // ================= DASHBOARD (solo staff) =================
+  function renderDashInto(container){
+    const options = campaigns.map(c=>`<option value="${c.id}">${c.business} — ${c.name}</option>`).join("");
+    container.innerHTML = `
+      ${campaigns.length>1 ? `<div class="bq-field"><label>Campaña</label><select id="dash-campaign">${options}</select></div>` : `<input type="hidden" id="dash-campaign" value="${campaigns[0]?campaigns[0].id:''}">`}
+      <div style="font-size:12px;color:var(--muted);margin-bottom:16px;"><span class="bq-live-dot"></span>Actualiza cada 4 segundos</div>
+      <div class="bq-score">
+        <div class="bq-score-card"><div class="bq-score-num" id="dash-issued">0</div><div class="bq-score-label">Códigos emitidos</div></div>
+        <div class="bq-score-card"><div class="bq-score-num" id="dash-redeemed">0</div><div class="bq-score-label">Códigos canjeados</div></div>
+      </div>
+      <div class="bq-conv-bar"><div class="bq-conv-fill" id="dash-conv-fill" style="width:0%;"></div></div>
+      <div style="text-align:center;font-size:13px;color:var(--muted);margin-top:-12px;margin-bottom:20px;" id="dash-conv-label">0% de conversión</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;text-transform:uppercase;margin-bottom:8px;color:var(--muted);">Últimos canjes</div>
+      <div class="bq-feed" id="dash-feed"><div class="bq-empty">Aún no hay canjes registrados.</div></div>
+    `;
+    if(campaigns.length>1) document.getElementById("dash-campaign").addEventListener("change", renderDashboardData);
+    renderDashboardData();
+    if(dashInterval) clearInterval(dashInterval);
+    dashInterval = setInterval(renderDashboardData, 4000);
+  }
+  async function renderDashboardData(){
+    const sel = document.getElementById("dash-campaign");
+    const campId = sel ? sel.value : null;
+    if(!campId) return;
+    const codes = await loadCodes(campId);
+    const entries = Object.entries(codes);
+    const issued = entries.length;
+    const redeemed = entries.filter(([,v])=>v.status==="redeemed").length;
+    const pct = issued ? Math.round((redeemed/issued)*100) : 0;
+    const issuedEl = document.getElementById("dash-issued");
+    if(!issuedEl) return;
+    issuedEl.textContent = issued;
+    document.getElementById("dash-redeemed").textContent = redeemed;
+    document.getElementById("dash-conv-fill").style.width = pct + "%";
+    document.getElementById("dash-conv-label").textContent = pct + "% de conversión";
+    const feed = document.getElementById("dash-feed");
+    const redeemedList = entries.filter(([,v])=>v.status==="redeemed").sort((a,b)=>b[1].redeemedAt - a[1].redeemedAt).slice(0,10);
+    feed.innerHTML = redeemedList.length===0 ? '<div class="bq-empty">Aún no hay canjes registrados.</div>' :
+      redeemedList.map(([code,v])=>`<div class="bq-feed-item"><span class="bq-feed-code">${code}</span><span class="bq-feed-time">${fmtTime(v.redeemedAt)}</span></div>`).join("");
+  }
+
+  // ================= ADMIN (solo staff) =================
+  function renderAdminInto(container){
+    container.innerHTML = `
+      <div class="bq-field"><label>Negocio / marca</label><input type="text" id="new-business" placeholder="Ej: Taco Bell"></div>
+      <div class="bq-field"><label>Nombre de campaña</label><input type="text" id="new-campaign-name" placeholder="Ej: Feria Mundo Anime 2026"></div>
+      <div class="bq-field"><label>Oferta (lo que ve el público)</label><input type="text" id="new-offer" placeholder="Ej: 15% de descuento con el código BASADOS"></div>
+      <button class="bq-btn" id="create-campaign">Crear campaña</button>
+      <div id="admin-msg" style="margin-top:10px;font-size:13px;color:var(--success);"></div>
+      <div class="bq-campaign-list" id="campaign-list" style="margin-top:20px;"></div>
+    `;
+    document.getElementById("create-campaign").addEventListener("click", async ()=>{
+      const business = document.getElementById("new-business").value.trim();
+      const name = document.getElementById("new-campaign-name").value.trim();
+      const offer = document.getElementById("new-offer").value.trim();
+      const msg = document.getElementById("admin-msg");
+      if(!business || !name || !offer){ msg.style.color = "var(--danger)"; msg.textContent = "Completa los tres campos."; return; }
+      const id = slugify(business + "-" + name);
+      campaigns.push({id, business, name, offer, createdAt: Date.now()});
+      await saveCampaigns();
+      await saveCodes(id, {});
+      msg.style.color = "var(--success)";
+      msg.textContent = "Campaña creada.";
+      document.getElementById("new-business").value = "";
+      document.getElementById("new-campaign-name").value = "";
+      document.getElementById("new-offer").value = "";
+      renderAdminCampaignList();
+    });
+    renderAdminCampaignList();
+  }
+  async function renderAdminCampaignList(){
+    const list = document.getElementById("campaign-list");
+    if(!list) return;
+    if(campaigns.length === 0){ list.innerHTML = '<div class="bq-empty">No hay campañas todavía.</div>'; return; }
+    list.innerHTML = "";
+    for(const c of campaigns.slice().reverse()){
+      const codes = await loadCodes(c.id);
+      const entries = Object.values(codes);
+      const issued = entries.length;
+      const redeemed = entries.filter(v=>v.status==="redeemed").length;
+      const row = document.createElement("div");
+      row.className = "bq-camp-row";
+      row.innerHTML = `
+        <div class="bq-camp-info">
+          <b>${c.business} — ${c.name}</b>
+          <div>${c.offer}</div>
+          <div>${issued} emitidos · ${redeemed} canjeados</div>
+        </div>
+        <button class="bq-camp-del" data-id="${c.id}">Eliminar</button>
+      `;
+      list.appendChild(row);
+    }
+    list.querySelectorAll(".bq-camp-del").forEach(btn=>{
+      btn.addEventListener("click", async ()=>{
+        if(!confirm("¿Eliminar esta campaña y todos sus códigos?")) return;
+        const id = btn.dataset.id;
+        campaigns = campaigns.filter(c=>c.id !== id);
+        await saveCampaigns();
+        try{ await kvDelete("codes:"+id); }catch(e){}
+        renderAdminCampaignList();
+      });
+    });
+  }
+
+  render();
+})();
+</script>
